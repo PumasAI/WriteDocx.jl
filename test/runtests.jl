@@ -451,6 +451,21 @@ Base.show(io::IO, ::MIME"image/png", p::PNG) = write(io, p.bytes)
         reftest_docx(doc, "table_width_and_layout")
     end
 
+    @testset "Table look" begin
+        row = W.TableRow([W.TableCell([W.Paragraph([W.Run([W.Text("A")])])])])
+
+        doc = W.Document(
+            W.Body([
+                W.Section([
+                    W.Table([row]; look = W.TableLook()),
+                    W.Table([row]; look = W.TableLook(first_row = true, first_column = true, banded_rows = true)),
+                ]),
+            ]),
+        )
+
+        reftest_docx(doc, "table_look")
+    end
+
     @testset "Tab stops" begin
         stops = [
             W.TabStop(4 * W.cm, alignment = W.TabAlignment.stop, leader = W.TabLeader.dot),
