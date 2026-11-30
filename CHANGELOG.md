@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed the order of paragraph property elements, which did not follow the schema and could make Word reject documents [#TODO](https://github.com/PumasAI/WriteDocx.jl/pull/TODO).
+
 ## v1.3.1 - 2026-11-12
 
 - Allowed OrderedCollections 2 [#55](https://github.com/PumasAI/WriteDocx.jl/pull/55).

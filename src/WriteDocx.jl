@@ -2245,17 +2245,18 @@ function children(r::RunProperties)
 end
 
 function children(p::ParagraphProperties)
+    # the order of these children follows the CT_PPr schema sequence
     c = []
     p.style === nothing || push!(c, ParagraphStyle(p.style))
-    p.run_properties === nothing || push!(c, p.run_properties)
-    p.justification === nothing || push!(c, p.justification)
-    p.tabs === nothing || push!(c, TabStops(p.tabs))
-    p.spacing === nothing || push!(c, p.spacing)
+    something(p.keep_next, false) && push!(c, xml("w:keepNext"))
+    something(p.keep_lines, false) && push!(c, xml("w:keepLines"))
+    something(p.page_break_before, false) && push!(c, xml("w:pageBreakBefore"))
     p.borders === nothing || push!(c, p.borders)
     p.shading === nothing || push!(c, p.shading)
-    something(p.keep_next, false) && push!(c, xml("w:keepNext"))
-    something(p.page_break_before, false) && push!(c, xml("w:pageBreakBefore"))
-    something(p.keep_lines, false) && push!(c, xml("w:keepLines"))
+    p.tabs === nothing || push!(c, TabStops(p.tabs))
+    p.spacing === nothing || push!(c, p.spacing)
+    p.justification === nothing || push!(c, p.justification)
+    p.run_properties === nothing || push!(c, p.run_properties)
     return c
 end
 

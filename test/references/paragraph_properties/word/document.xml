@@ -3,13 +3,13 @@
   <w:body>
     <w:p>
       <w:pPr>
-        <w:jc w:val="distribute"/>
         <w:pBdr>
           <w:left w:val="double" w:sz="16"/>
           <w:top w:val="single" w:sz="8"/>
           <w:right w:val="triple" w:sz="20"/>
           <w:bottom w:val="wave" w:sz="12"/>
         </w:pBdr>
+        <w:jc w:val="distribute"/>
       </w:pPr>
       <w:r>
         <w:rPr/>

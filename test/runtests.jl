@@ -1372,6 +1372,25 @@ Base.show(io::IO, ::MIME"image/png", p::PNG) = write(io, p.bytes)
               [W.Twip(1 * W.inch), W.Twip(2 * W.cm)]
     end
 
+    @testset "Paragraph properties order" begin
+        properties = W.ParagraphProperties(
+            style = "Style",
+            run_properties = W.RunProperties(bold = true),
+            justification = W.Justification.center,
+            tabs = [W.TabStop(1 * W.inch)],
+            spacing = W.Spacing(before = W.Twip(10)),
+            borders = W.ParagraphBorders(top = W.ParagraphBorder(size = 1 * W.pt, style = W.BorderStyle.single)),
+            shading = W.Shading(),
+            keep_next = true,
+            page_break_before = true,
+            keep_lines = true,
+        )
+        @test [n.name for n in W.E.eachelement(W.to_xml(properties))] == [
+            "w:pStyle", "w:keepNext", "w:keepLines", "w:pageBreakBefore", "w:pBdr",
+            "w:shd", "w:tabs", "w:spacing", "w:jc", "w:rPr",
+        ]
+    end
+
     @testset "Line spacing units" begin
         line_attributes(line) = Dict(k => W.xmlstring(v) for (k, v) in W.attributes(W.Spacing(; line)))
 

@@ -4,8 +4,8 @@
     <w:p>
       <w:pPr>
         <w:keepNext/>
-        <w:pageBreakBefore/>
         <w:keepLines/>
+        <w:pageBreakBefore/>
       </w:pPr>
       <w:r>
         <w:rPr/>
@@ -52,8 +52,8 @@
     <w:p>
       <w:pPr>
         <w:keepNext/>
-        <w:pageBreakBefore/>
         <w:keepLines/>
+        <w:pageBreakBefore/>
       </w:pPr>
       <w:r>
         <w:rPr/>
@@ -100,8 +100,8 @@
     <w:p>
       <w:pPr>
         <w:keepNext/>
-        <w:pageBreakBefore/>
         <w:keepLines/>
+        <w:pageBreakBefore/>
       </w:pPr>
       <w:r>
         <w:rPr/>
