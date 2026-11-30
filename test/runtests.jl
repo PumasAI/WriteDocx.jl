@@ -451,6 +451,21 @@ Base.show(io::IO, ::MIME"image/png", p::PNG) = write(io, p.bytes)
         reftest_docx(doc, "table_width_and_layout")
     end
 
+    @testset "Table look" begin
+        row = W.TableRow([W.TableCell([W.Paragraph([W.Run([W.Text("A")])])])])
+
+        doc = W.Document(
+            W.Body([
+                W.Section([
+                    W.Table([row]; look = W.TableLook()),
+                    W.Table([row]; look = W.TableLook(first_row = true, first_column = true, banded_rows = true)),
+                ]),
+            ]),
+        )
+
+        reftest_docx(doc, "table_look")
+    end
+
     @testset "Tab stops" begin
         stops = [
             W.TabStop(4 * W.cm, alignment = W.TabAlignment.stop, leader = W.TabLeader.dot),
@@ -1370,6 +1385,43 @@ Base.show(io::IO, ::MIME"image/png", p::PNG) = write(io, p.bytes)
 
         @test W.Table(W.TableRow[]; grid = [1 * W.inch, 2 * W.cm]).grid ==
               [W.Twip(1 * W.inch), W.Twip(2 * W.cm)]
+    end
+
+    @testset "Table look" begin
+        table_look(look) = string(W.to_xml(look))
+
+        @test table_look(W.TableLook()) ==
+              """<w:tblLook w:val="0600" w:firstRow="false" w:lastRow="false" w:firstColumn="false" w:lastColumn="false" w:noHBand="true" w:noVBand="true"/>"""
+        @test table_look(W.TableLook(first_row = true, first_column = true, banded_rows = true)) ==
+              """<w:tblLook w:val="04A0" w:firstRow="true" w:lastRow="false" w:firstColumn="true" w:lastColumn="false" w:noHBand="false" w:noVBand="true"/>"""
+        @test table_look(W.TableLook(last_row = true, last_column = true, banded_columns = true)) ==
+              """<w:tblLook w:val="0340" w:firstRow="false" w:lastRow="true" w:firstColumn="false" w:lastColumn="true" w:noHBand="true" w:noVBand="false"/>"""
+
+        properties = W.TableProperties(
+            look = W.TableLook(),
+            margins = W.TableLevelCellMargins(top = W.Twip(10)),
+            width = 100 * W.percent,
+        )
+        @test [n.name for n in W.E.eachelement(W.to_xml(properties))] == ["w:tblW", "w:tblCellMar", "w:tblLook"]
+    end
+
+    @testset "Paragraph properties order" begin
+        properties = W.ParagraphProperties(
+            style = "Style",
+            run_properties = W.RunProperties(bold = true),
+            justification = W.Justification.center,
+            tabs = [W.TabStop(1 * W.inch)],
+            spacing = W.Spacing(before = W.Twip(10)),
+            borders = W.ParagraphBorders(top = W.ParagraphBorder(size = 1 * W.pt, style = W.BorderStyle.single)),
+            shading = W.Shading(),
+            keep_next = true,
+            page_break_before = true,
+            keep_lines = true,
+        )
+        @test [n.name for n in W.E.eachelement(W.to_xml(properties))] == [
+            "w:pStyle", "w:keepNext", "w:keepLines", "w:pageBreakBefore", "w:pBdr",
+            "w:shd", "w:tabs", "w:spacing", "w:jc", "w:rPr",
+        ]
     end
 
     @testset "Line spacing units" begin
