@@ -914,6 +914,34 @@ content.
 @enumx TableLayout autofit fixed
 
 """
+    TableLook(; kwargs...)
+
+Determines which conditional formatting of the table style Word applies to a [`Table`](@ref).
+All options default to `false`, so `TableLook()` switches off all conditional formatting.
+This keeps a table that brings its own formatting unaffected by the default table style
+of the document it is inserted into.
+
+## Keyword arguments
+
+| Keyword | Description |
+| :-- | :-- |
+| `first_row::Bool` | Apply the style's first row formatting, which Word also applies to all header rows. |
+| `last_row::Bool` | Apply the style's last row formatting. |
+| `first_column::Bool` | Apply the style's first column formatting. |
+| `last_column::Bool` | Apply the style's last column formatting. |
+| `banded_rows::Bool` | Apply the style's banded row formatting. |
+| `banded_columns::Bool` | Apply the style's banded column formatting. |
+"""
+Base.@kwdef struct TableLook
+    first_row::Bool = false
+    last_row::Bool = false
+    first_column::Bool = false
+    last_column::Bool = false
+    banded_rows::Bool = false
+    banded_columns::Bool = false
+end
+
+"""
     TableProperties(; kwargs...)
 
 Holds properties for a [`Table`](@ref).
@@ -928,6 +956,7 @@ All properties are optional.
 | `margins::TableLevelCellMargins` | Margins for all cells in the table. |
 | `spacing::Twip` | The space between adjacent cells and the edges of the table. |
 | `justification::`[`Justification`](@ref)`.T` | The justification of the table. |
+| `look::`[`TableLook`](@ref) | Which conditional formatting of the table style applies. |
 """
 Base.@kwdef struct TableProperties
     width::Maybe{TableWidth} = nothing
@@ -935,6 +964,7 @@ Base.@kwdef struct TableProperties
     margins::Maybe{TableLevelCellMargins} = nothing
     spacing::Maybe{Twip} = nothing
     justification::Maybe{Justification.T} = nothing
+    look::Maybe{TableLook} = nothing
 end
 
 @enumx HeightRule at_least exact auto 
@@ -2294,6 +2324,7 @@ function children(p::TableProperties)
     p.spacing === nothing || push!(c, xml("w:tblCellSpacing", "w:type" => "dxa", "w:w" => p.spacing))
     p.layout === nothing || push!(c, xml("w:tblLayout", "w:type" => p.layout))
     p.margins === nothing || push!(c, p.margins)
+    p.look === nothing || push!(c, p.look)
     return c
 end
 
@@ -2341,6 +2372,20 @@ attributes(v::VerticalMerge) = (("w:val", v.restart ? "restart" : "continue"),)
 attributes(v::VerticalAlign.T) = (("w:val", v),)
 attributes(c::Color) = (("w:val", c.color),)
 attributes(g::GridSpan) = (("w:val", g.n),)
+
+function attributes(l::TableLook)
+    flags = (
+        ("w:firstRow", l.first_row, 0x0020),
+        ("w:lastRow", l.last_row, 0x0040),
+        ("w:firstColumn", l.first_column, 0x0080),
+        ("w:lastColumn", l.last_column, 0x0100),
+        ("w:noHBand", !l.banded_rows, 0x0200),
+        ("w:noVBand", !l.banded_columns, 0x0400),
+    )
+    # the w:val bitmask is the Word 2007 form of the same flags, later versions read the attributes
+    bitmask = sum(on ? bit : 0x0000 for (_, on, bit) in flags)
+    return (("w:val", uppercase(string(bitmask; base = 16, pad = 4))), ((key, on) for (key, on, _) in flags)...)
+end
 attributes(t::Tuple{<:Union{TableCellBorder,ParagraphBorder}, Symbol}) = attributes(t[1])
 function attributes(t::Union{TableCellBorder, ParagraphBorder})
     attrs = Tuple{String, Any}[("w:val", t.style)]
@@ -2505,6 +2550,7 @@ xmltag(::Justification.T) = "w:jc"
 xmltag(::Fonts) = "w:rFonts"
 xmltag(::TableCellMargins) = "w:tcMar"
 xmltag(::TableLevelCellMargins) = "w:tblCellMar"
+xmltag(::TableLook) = "w:tblLook"
 xmltag(::VerticalAlign.T) = "w:vAlign"
 xmltag(::Break) = "w:br"
 xmltag(::Tab) = "w:tab"

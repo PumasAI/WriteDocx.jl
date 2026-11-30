@@ -1372,6 +1372,24 @@ Base.show(io::IO, ::MIME"image/png", p::PNG) = write(io, p.bytes)
               [W.Twip(1 * W.inch), W.Twip(2 * W.cm)]
     end
 
+    @testset "Table look" begin
+        table_look(look) = string(W.to_xml(look))
+
+        @test table_look(W.TableLook()) ==
+              """<w:tblLook w:val="0600" w:firstRow="false" w:lastRow="false" w:firstColumn="false" w:lastColumn="false" w:noHBand="true" w:noVBand="true"/>"""
+        @test table_look(W.TableLook(first_row = true, first_column = true, banded_rows = true)) ==
+              """<w:tblLook w:val="04A0" w:firstRow="true" w:lastRow="false" w:firstColumn="true" w:lastColumn="false" w:noHBand="false" w:noVBand="true"/>"""
+        @test table_look(W.TableLook(last_row = true, last_column = true, banded_columns = true)) ==
+              """<w:tblLook w:val="0340" w:firstRow="false" w:lastRow="true" w:firstColumn="false" w:lastColumn="true" w:noHBand="true" w:noVBand="false"/>"""
+
+        properties = W.TableProperties(
+            look = W.TableLook(),
+            margins = W.TableLevelCellMargins(top = W.Twip(10)),
+            width = 100 * W.percent,
+        )
+        @test [n.name for n in W.E.eachelement(W.to_xml(properties))] == ["w:tblW", "w:tblCellMar", "w:tblLook"]
+    end
+
     @testset "Paragraph properties order" begin
         properties = W.ParagraphProperties(
             style = "Style",

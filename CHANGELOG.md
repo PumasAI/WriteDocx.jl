@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Fixed the order of paragraph property elements, which did not follow the schema and could make Word reject documents [#TODO](https://github.com/PumasAI/WriteDocx.jl/pull/TODO).
+- Added `look` to `TableProperties` via `TableLook` for controlling which conditional formatting of the table style applies [#56](https://github.com/PumasAI/WriteDocx.jl/pull/56).
+- Fixed the order of paragraph property elements, which did not follow the schema and could make Word reject documents [#56](https://github.com/PumasAI/WriteDocx.jl/pull/56).
 
 ## v1.3.1 - 2026-11-12
 
